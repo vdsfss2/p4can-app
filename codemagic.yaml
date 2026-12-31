@@ -1,0 +1,14 @@
+workflows:
+  ios-unsigned:
+    name: P4CAN unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    scripts:
+      - name: Build unsigned
+        script: |
+          xcodebuild -project ios/P4CANFusion.xcodeproj -scheme P4CANFusion -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/P4CANFusion.app Payload/
+          zip -qr P4CANFusion-unsigned.ipa Payload
+    artifacts:
+      - P4CANFusion-unsigned.ipa
