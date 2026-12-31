@@ -1,0 +1,19 @@
+name: Build unsigned IPA
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project ios/P4CANFusion.xcodeproj -scheme P4CANFusion -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/P4CANFusion.app Payload/
+          zip -qr P4CANFusion-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: P4CANFusion-unsigned-ipa
+          path: P4CANFusion-unsigned.ipa
